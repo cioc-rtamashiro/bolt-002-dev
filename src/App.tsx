@@ -148,7 +148,7 @@ function App() {
       {/* サイドバー */}
       <div className={`fixed inset-y-0 left-0 z-50 w-80 bg-white shadow-xl transform transition-transform lg:translate-x-0 lg:static lg:inset-0 ${
         sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-      }`}>
+      } lg:flex lg:flex-col`}>
         <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gray-900 text-white">
           <div className="flex items-center gap-3">
             <Store className="h-8 w-8" />
@@ -165,7 +165,7 @@ function App() {
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-6 flex-1 flex flex-col">
           <div className="mb-6">
             <div className="bg-blue-50 p-4 rounded-lg">
               <p className="text-blue-600 text-sm font-medium">本日の売上</p>
@@ -206,7 +206,7 @@ function App() {
             </button>
           </div>
 
-          <div className="space-y-4">
+          <div className="flex-1">
             <Cart
               items={cartItems}
               onUpdateQuantity={updateQuantity}
@@ -218,7 +218,7 @@ function App() {
       </div>
 
       {/* メインコンテンツ */}
-      <div className="lg:ml-80">
+      <div className="flex-1 lg:ml-80">
         <div className="p-4 lg:p-8">
           {/* ヘッダー */}
           <div className="flex items-center justify-between mb-8">
