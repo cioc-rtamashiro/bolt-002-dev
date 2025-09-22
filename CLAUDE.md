@@ -64,9 +64,10 @@ npm run lint
 
 - `CLAUDE.md` - Claude Code用ガイドライン（このファイル）
 - `README.md` - プロジェクト概要
-- `docs/rules/patterns.md` - 実装パターンとベストプラクティス（作成予定）
-- `docs/rules/troubleshooting.md` - トラブルシューティングガイド（作成予定）
-- `docs/rules/dependencies.md` - 依存関係とAPI使用例（作成予定）
+- `docs/rules/patterns.md` - 実装パターンとベストプラクティス
+- `docs/rules/troubleshooting.md` - トラブルシューティングガイド
+- `docs/rules/dependencies.md` - 依存関係とAPI使用例
+- `docs/rules/remote-integration.md` - Git操作、GitHub Actions、PR/Issueテンプレート
 - `docs/history/` - 更新履歴（作成予定）
 
 ### 更新ルール
