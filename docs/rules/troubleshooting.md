@@ -7,6 +7,48 @@
 
 ## 一般的な問題と解決策
 
+### GitHub Actions関連
+
+#### 問題: Prettierコマンドが見つからない
+**症状**:
+- GitHub Actionsでprettierを実行時に`prettier: command not found`
+
+**解決策**:
+1. package.jsonに`prettier`パッケージを追加:
+```bash
+npm install prettier
+```
+
+2. package.jsonにprettierスクリプトを追加:
+```json
+{
+  "scripts": {
+    "prettier": "prettier"
+  }
+}
+```
+
+3. ワークフローで正しいディレクトリパスを指定:
+```yaml
+- name: Prettier
+  run: npm run prettier -- --write ./src
+```
+
+#### 問題: ワークフローがトリガーされない
+**症状**:
+- コードをプッシュしてもGitHub Actionsが実行されない
+
+**解決策**:
+1. ワークフローファイルの構文をチェック
+2. トリガー条件を確認:
+```yaml
+on:
+  push:
+    branches: [ develop, 'feature/**' ]
+```
+
+3. ブランチ名パターンが正しいか確認
+
 ### npm関連
 
 #### 問題: `npm install`が失敗する
