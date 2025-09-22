@@ -169,6 +169,19 @@ npm run lint
 npm run lint -- --fix  # 自動修正
 ```
 
+### Prettier (v3.6.2)
+**用途**: コードフォーマッター
+
+**実行コマンド**:
+```bash
+npm run prettier -- --write ./src  # 指定ディレクトリのフォーマット
+npm run prettier -- --check ./src  # フォーマットチェック
+```
+
+**GitHub Actionsでの使用**:
+- `.github/workflows/code-formatter.yml` でfeature/**ブランチの自動フォーマット
+- コード品質維持とチーム開発での一貫性確保
+
 ### PostCSS (v8.4.35)
 **用途**: CSSトランスパイル
 
