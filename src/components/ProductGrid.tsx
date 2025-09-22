@@ -40,7 +40,7 @@ export default function ProductGrid({ products, selectedCategory, onAddToCart, s
                 {formatCurrency(product.price)}
               </p>
               <span className="text-xs text-gray-500">
-                在庫: {product.stock}
+                在庫x: {product.stock}
               </span>
             </div>
             <span className="inline-block mt-2 px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
