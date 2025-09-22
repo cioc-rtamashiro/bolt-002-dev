@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Menu, History, Store, X } from 'lucide-react';
-import { Product, CartItem, Receipt as ReceiptType, Transaction, PaymentMethod } from './types';
+import { Search, Menu, History, Store, X, LogOut, User as UserIcon } from 'lucide-react';
+import { Product, CartItem, Receipt as ReceiptType, Transaction, PaymentMethod, User, AuthState } from './types';
 import { products as initialProducts, categories } from './data/products';
 import { calculateSubtotal, calculateTax, calculateTotal, generateReceiptId } from './utils/calculations';
 import ProductGrid from './components/ProductGrid';
@@ -8,6 +8,7 @@ import Cart from './components/Cart';
 import PaymentModal from './components/PaymentModal';
 import Receipt from './components/Receipt';
 import TransactionHistory from './components/TransactionHistory';
+import Auth from './components/Auth';
 
 function App() {
   const [products, setProducts] = useState<Product[]>(initialProducts);
@@ -19,12 +20,44 @@ function App() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [activeTab, setActiveTab] = useState<'products' | 'history'>('products');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [authState, setAuthState] = useState<AuthState>({
+    user: null,
+    isAuthenticated: false,
+  });
+  const [loginError, setLoginError] = useState<string>('');
+
+  // ローカルストレージから認証状態を復元
+  useEffect(() => {
+    const savedAuth = localStorage.getItem('pos-auth');
+    if (savedAuth) {
+      try {
+        const auth = JSON.parse(savedAuth);
+        // セッションが24時間以内の場合のみ復元
+        if (auth.loginTime && new Date().getTime() - new Date(auth.loginTime).getTime() < 24 * 60 * 60 * 1000) {
+          setAuthState({
+            ...auth,
+            loginTime: new Date(auth.loginTime),
+            user: {
+              ...auth.user,
+              createdAt: new Date(auth.user.createdAt),
+              lastLogin: auth.user.lastLogin ? new Date(auth.user.lastLogin) : undefined,
+            },
+          });
+        } else {
+          localStorage.removeItem('pos-auth');
+        }
+      } catch (error) {
+        console.error('認証情報の復元に失敗:', error);
+        localStorage.removeItem('pos-auth');
+      }
+    }
+  }, []);
 
   // ローカルストレージから取引履歴を読み込み
   useEffect(() => {
     const savedTransactions = localStorage.getItem('pos-transactions');
     if (savedTransactions) {
-      const parsed = JSON.parse(savedTransactions).map((t: any) => ({
+      const parsed = JSON.parse(savedTransactions).map((t: Transaction) => ({
         ...t,
         timestamp: new Date(t.timestamp),
         receipt: {
@@ -135,6 +168,70 @@ function App() {
     return transactions.reduce((sum, transaction) => sum + transaction.receipt.total, 0);
   };
 
+  // ログイン処理
+  const handleLogin = (username: string, password: string) => {
+    setLoginError('');
+
+    // デモ用の認証ロジック（実際にはAPIと連携）
+    const demoUsers: { [key: string]: { password: string; user: User } } = {
+      admin: {
+        password: 'admin123',
+        user: {
+          id: '1',
+          username: 'admin',
+          name: '管理者',
+          role: 'admin',
+          email: 'admin@pos.local',
+          createdAt: new Date('2024-01-01'),
+          lastLogin: new Date(),
+        },
+      },
+      staff: {
+        password: 'staff123',
+        user: {
+          id: '2',
+          username: 'staff',
+          name: 'スタッフ',
+          role: 'staff',
+          email: 'staff@pos.local',
+          createdAt: new Date('2024-01-01'),
+          lastLogin: new Date(),
+        },
+      },
+    };
+
+    const userInfo = demoUsers[username];
+    if (userInfo && userInfo.password === password) {
+      const newAuthState = {
+        user: userInfo.user,
+        isAuthenticated: true,
+        loginTime: new Date(),
+      };
+      setAuthState(newAuthState);
+      localStorage.setItem('pos-auth', JSON.stringify(newAuthState));
+      setLoginError('');
+    } else {
+      setLoginError('ユーザー名またはパスワードが正しくありません');
+    }
+  };
+
+  // ログアウト処理
+  const handleLogout = () => {
+    setAuthState({
+      user: null,
+      isAuthenticated: false,
+    });
+    localStorage.removeItem('pos-auth');
+    setCartItems([]);
+    setSearchQuery('');
+    setSelectedCategory('すべて');
+  };
+
+  // 未認証の場合はログイン画面を表示
+  if (!authState.isAuthenticated) {
+    return <Auth onLogin={handleLogin} error={loginError} />;
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* モバイル用サイドバーオーバーレイ */}
@@ -163,6 +260,30 @@ function App() {
           >
             <X className="h-6 w-6" />
           </button>
+        </div>
+
+        {/* ユーザー情報表示 */}
+        <div className="p-4 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="bg-gray-200 rounded-full p-2">
+                <UserIcon className="h-5 w-5 text-gray-600" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-900">{authState.user?.name}</p>
+                <p className="text-xs text-gray-500">
+                  {authState.user?.role === 'admin' ? '管理者' : 'スタッフ'}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+            >
+              <LogOut className="h-4 w-4" />
+              ログアウト
+            </button>
+          </div>
         </div>
 
         <div className="p-6">
