@@ -179,25 +179,41 @@ git rebase --abort
 ### 現在のワークフロー構成
 
 #### 1. CI ワークフロー（`.github/workflows/ci.yml`）
-**実行タイミング**: feature/*, develop, main ブランチへのプッシュ・PR
+**実行タイミング**: 
+- develop、feature/** ブランチへのプッシュ
+- main、develop ブランチへのPR
 **ジョブ内容**:
 - **test**: ESLint実行、ビルド確認、成果物のアップロード
 - **security**: セキュリティ監査（npm audit）
 - **type-check**: TypeScript型チェック
 
 #### 2. デプロイワークフロー（`.github/workflows/deploy.yml`）
-**実行タイミング**: mainブランチへのプッシュ、vタグのプッシュ
+**実行タイミング**: vタグのプッシュのみ
 **ジョブ内容**:
-- Azure Static Web Apps への自動デプロイ
-- タグプッシュ時の自動リリース作成
+- Azure Static Web Apps への本番デプロイ
+- GitHub Release の自動作成
 
 #### 3. Azure Static Web Apps（`.github/workflows/azure-static-web-apps-prod.yml`）
-**実行タイミング**: タグ（v*）のプッシュ
-**機能**: Azure Static Web Apps への本番デプロイ
+**実行タイミング**: Pull Request（開く、同期、再オープン、クローズ）
+**機能**: 
+- PR用のプレビュー環境デプロイ
+- PR クローズ時の環境クリーンアップ
 
 #### 4. コードフォーマッター（`.github/workflows/code-formatter.yml`）
-**実行タイミング**: feature/**, vk/** ブランチへのプッシュ
-**機能**: 自動的なコードフォーマット実行
+**実行タイミング**: feature/**, vk/** ブランチへのプッシュ、手動実行
+**機能**: 自動的なコードフォーマット実行と自動コミット
+
+### デプロイ戦略
+
+#### リリースフロー
+1. **開発**: feature/**, develop ブランチで CI 実行
+2. **レビュー**: main/develop へのPRでCI実行 + プレビュー環境デプロイ
+3. **リリース**: vタグプッシュで本番デプロイ + GitHub Release作成
+
+#### ブランチとトリガーの分離
+- **CI**: 開発ブランチでの品質チェック
+- **プレビュー**: PR作成時の動作確認環境
+- **本番デプロイ**: リリースタグのみで実行（手動制御）
 
 ### ワークフローのベストプラクティス
 
@@ -223,7 +239,7 @@ jobs:
 #### 条件付き実行
 ```yaml
 - name: Deploy to production
-  if: github.ref == 'refs/heads/main'
+  if: startsWith(github.ref, 'refs/tags/v')
   run: npm run deploy
 ```
 
