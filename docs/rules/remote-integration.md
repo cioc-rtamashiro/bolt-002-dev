@@ -196,7 +196,8 @@ git rebase --abort
 #### 3. Azure Static Web Apps（`.github/workflows/azure-static-web-apps-prod.yml`）
 **実行タイミング**: Pull Request（開く、同期、再オープン、クローズ）
 **機能**: 
-- PR用のプレビュー環境デプロイ
+- PR用の固定ステージング環境デプロイ（`deployment_environment: "staging"`）
+- URL: `<app-name>-staging.<region>.azurestaticapps.net`
 - PR クローズ時の環境クリーンアップ
 
 #### 4. コードフォーマッター（`.github/workflows/code-formatter.yml`）

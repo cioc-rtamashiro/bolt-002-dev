@@ -56,3 +56,13 @@ npm run preview  # ビルドプレビュー
 npm run lint     # ESLint実行
 npm run prettier # コードフォーマット
 ```
+
+## デプロイメント
+
+### ステージング環境
+Pull Request作成時に自動で固定ステージング環境にデプロイされます：
+- **URL**: `<your-app-name>-staging.<region>.azurestaticapps.net`
+- **更新**: PRの変更時に自動更新
+
+### 本番環境
+mainブランチへのマージ後、タグ付きリリース時に本番環境にデプロイされます。
