@@ -1,8 +1,8 @@
-import React, { useEffect } from 'react';
-import { useMsal } from '@azure/msal-react';
-import { InteractionStatus } from '@azure/msal-browser';
-import { Store, LogIn, AlertCircle, Loader2 } from 'lucide-react';
-import { loginRequest } from '../config/authConfig';
+import React, { useEffect } from "react";
+import { useMsal } from "@azure/msal-react";
+import { InteractionStatus } from "@azure/msal-browser";
+import { Store, LogIn, AlertCircle, Loader2 } from "lucide-react";
+import { loginRequest } from "../config/authConfig";
 
 function AzureAuth() {
   const { instance, accounts, inProgress, error } = useMsal();
@@ -10,14 +10,14 @@ function AzureAuth() {
   // ログイン処理
   const handleLogin = () => {
     instance.loginRedirect(loginRequest).catch((error) => {
-      console.error('ログインエラー:', error);
+      console.error("ログインエラー:", error);
     });
   };
 
   // ポップアップでログイン（代替方法）
   const handleLoginPopup = () => {
     instance.loginPopup(loginRequest).catch((error) => {
-      console.error('ログインエラー:', error);
+      console.error("ログインエラー:", error);
     });
   };
 
@@ -26,7 +26,7 @@ function AzureAuth() {
     if (accounts.length === 0 && inProgress === InteractionStatus.None) {
       // ユーザーが未ログインの場合、サイレント認証を試行
       instance.ssoSilent(loginRequest).catch((error) => {
-        console.log('サイレント認証失敗、手動ログインが必要:', error);
+        console.log("サイレント認証失敗、手動ログインが必要:", error);
       });
     }
   }, [accounts, inProgress, instance]);
@@ -110,7 +110,9 @@ function AzureAuth() {
             <ul className="text-xs text-gray-600 space-y-1">
               <li>• 組織のAzure ADアカウントを使用してログインします</li>
               <li>• 初回ログイン時は管理者の承認が必要な場合があります</li>
-              <li>• パスワードを忘れた場合は、IT管理者にお問い合わせください</li>
+              <li>
+                • パスワードを忘れた場合は、IT管理者にお問い合わせください
+              </li>
             </ul>
           </div>
 
@@ -121,10 +123,12 @@ function AzureAuth() {
                 <span className="font-medium">環境:</span> 開発環境
               </p>
               <p className="text-xs text-gray-500">
-                <span className="font-medium">Authority:</span> devnisshin.b2clogin.com
+                <span className="font-medium">Authority:</span>{" "}
+                devnisshin.b2clogin.com
               </p>
               <p className="text-xs text-gray-500">
-                <span className="font-medium">ポリシー:</span> B2C_1_nisshin-signin
+                <span className="font-medium">ポリシー:</span>{" "}
+                B2C_1_nisshin-signin
               </p>
             </div>
           )}

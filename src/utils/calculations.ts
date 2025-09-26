@@ -1,7 +1,12 @@
 export const TAX_RATE = 0.1; // 10%消費税
 
-export function calculateSubtotal(items: Array<{ product: { price: number }; quantity: number }>): number {
-  return items.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+export function calculateSubtotal(
+  items: Array<{ product: { price: number }; quantity: number }>,
+): number {
+  return items.reduce(
+    (sum, item) => sum + item.product.price * item.quantity,
+    0,
+  );
 }
 
 export function calculateTax(subtotal: number): number {

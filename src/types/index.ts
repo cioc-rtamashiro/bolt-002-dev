@@ -25,7 +25,7 @@ export interface Receipt {
   change?: number;
 }
 
-export type PaymentMethod = 'cash' | 'credit' | 'debit' | 'mobile';
+export type PaymentMethod = "cash" | "credit" | "debit" | "mobile";
 
 export interface Transaction {
   id: string;
@@ -33,7 +33,7 @@ export interface Transaction {
   timestamp: Date;
 }
 
-export type UserRole = 'admin' | 'staff';
+export type UserRole = "admin" | "staff";
 
 export interface User {
   id: string;

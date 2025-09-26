@@ -1,14 +1,17 @@
-import React from 'react';
-import { Clock, Eye } from 'lucide-react';
-import { Transaction } from '../types';
-import { formatCurrency } from '../utils/calculations';
+import React from "react";
+import { Clock, Eye } from "lucide-react";
+import { Transaction } from "../types";
+import { formatCurrency } from "../utils/calculations";
 
 interface TransactionHistoryProps {
   transactions: Transaction[];
   onViewReceipt: (transaction: Transaction) => void;
 }
 
-export default function TransactionHistory({ transactions, onViewReceipt }: TransactionHistoryProps) {
+export default function TransactionHistory({
+  transactions,
+  onViewReceipt,
+}: TransactionHistoryProps) {
   if (transactions.length === 0) {
     return (
       <div className="bg-gray-50 rounded-xl p-8 text-center">
@@ -27,17 +30,20 @@ export default function TransactionHistory({ transactions, onViewReceipt }: Tran
           取引履歴
         </h2>
       </div>
-      
+
       <div className="max-h-96 overflow-y-auto">
         {transactions.map((transaction) => (
-          <div key={transaction.id} className="p-4 border-b border-gray-50 hover:bg-gray-50 transition-colors">
+          <div
+            key={transaction.id}
+            className="p-4 border-b border-gray-50 hover:bg-gray-50 transition-colors"
+          >
             <div className="flex justify-between items-start">
               <div>
                 <p className="font-semibold text-gray-900 text-sm">
                   取引ID: {transaction.receipt.id}
                 </p>
                 <p className="text-gray-600 text-sm">
-                  {transaction.timestamp.toLocaleString('ja-JP')}
+                  {transaction.timestamp.toLocaleString("ja-JP")}
                 </p>
                 <p className="text-gray-600 text-sm">
                   {transaction.receipt.items.length}品目

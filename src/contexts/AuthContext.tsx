@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useMsal } from '@azure/msal-react';
-import { AccountInfo } from '@azure/msal-browser';
-import { User, UserRole } from '../types';
+import React, { createContext, useContext, useState, useEffect } from "react";
+import { useMsal } from "@azure/msal-react";
+import { AccountInfo } from "@azure/msal-browser";
+import { User, UserRole } from "../types";
 
 interface AuthContextType {
   user: User | null;
@@ -20,7 +20,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Azure AD B2Cアカウント情報をUserオブジェクトに変換
   const convertToUser = (account: AccountInfo): User => {
     // アカウント情報からロールを判定（カスタムクレームから取得するか、デフォルト値を使用）
-    const role: UserRole = account.idTokenClaims?.extension_Role as UserRole || 'staff';
+    const role: UserRole =
+      (account.idTokenClaims?.extension_Role as UserRole) || "staff";
 
     return {
       id: account.localAccountId || account.homeAccountId,
@@ -59,17 +60,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     logout,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 }
