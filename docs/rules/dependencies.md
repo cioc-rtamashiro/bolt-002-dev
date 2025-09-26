@@ -103,6 +103,46 @@ import { Search, Menu, History, Store, X } from 'lucide-react';
 - `Smartphone`: モバイル決済
 - `DollarSign`: 現金
 
+## 認証ライブラリ
+
+### @azure/msal-browser
+**用途**: Azure AD B2C認証のコアライブラリ
+
+**基本設定**:
+```typescript
+import { PublicClientApplication } from '@azure/msal-browser';
+
+const msalInstance = new PublicClientApplication({
+  auth: {
+    clientId: 'YOUR_CLIENT_ID',
+    authority: 'https://tenant.b2clogin.com/...',
+    redirectUri: window.location.origin,
+  }
+});
+```
+
+### @azure/msal-react
+**用途**: React向けMSAL統合
+
+**使用例**:
+```tsx
+import { MsalProvider, useMsal } from '@azure/msal-react';
+
+// プロバイダー
+<MsalProvider instance={msalInstance}>
+  <App />
+</MsalProvider>
+
+// フック使用
+const { instance, accounts } = useMsal();
+```
+
+**認証フロー**:
+1. `loginRedirect()` - リダイレクト方式でログイン
+2. `loginPopup()` - ポップアップ方式でログイン
+3. `logoutRedirect()` - ログアウト
+4. `ssoSilent()` - サイレント認証
+
 ## データベース/バックエンド
 
 ### Supabase (v2.57.4)
