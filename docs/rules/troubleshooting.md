@@ -81,6 +81,31 @@ npm update package-name
 - 依存関係の段階的更新
 - 重要度に応じた優先順位付け
 
+#### 脆弱性の除外設定
+中程度以下の脆弱性を監査から除外するには：
+
+1. **.npmrc**での設定:
+```
+audit-level=high
+```
+
+2. **package.json**でのスクリプト定義:
+```json
+{
+  "scripts": {
+    "audit": "npm audit --audit-level=high"
+  }
+}
+```
+
+3. **GitHub Actions**でのレベル設定:
+```yaml
+- name: Run security audit
+  run: npm audit --audit-level=high
+```
+
+これにより、高重要度以上の脆弱性のみをチェックし、CI/CDパイプラインが正常に実行されます。
+
 ### npm関連
 
 #### 問題: `npm install`が失敗する
