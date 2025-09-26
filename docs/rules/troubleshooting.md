@@ -7,6 +7,105 @@
 
 ## 一般的な問題と解決策
 
+### GitHub Actions関連
+
+#### 問題: Prettierコマンドが見つからない
+**症状**:
+- GitHub Actionsでprettierを実行時に`prettier: command not found`
+
+**解決策**:
+1. package.jsonに`prettier`パッケージを追加:
+```bash
+npm install prettier
+```
+
+2. package.jsonにprettierスクリプトを追加:
+```json
+{
+  "scripts": {
+    "prettier": "prettier"
+  }
+}
+```
+
+3. ワークフローで正しいディレクトリパスを指定:
+```yaml
+- name: Prettier
+  run: npm run prettier -- --write ./src
+```
+
+#### 問題: ワークフローがトリガーされない
+**症状**:
+- コードをプッシュしてもGitHub Actionsが実行されない
+
+**解決策**:
+1. ワークフローファイルの構文をチェック
+2. トリガー条件を確認:
+```yaml
+on:
+  push:
+    branches: [ develop, 'feature/**' ]
+```
+
+3. ブランチ名パターンが正しいか確認
+
+### セキュリティ監査関連
+
+#### 問題: npm audit で脆弱性が検出される
+**症状**:
+- `npm audit` で moderate/high severity の警告
+
+**解決策**:
+1. 自動修正を試す:
+```bash
+npm audit fix
+```
+
+2. 破壊的変更を含む修正（注意）:
+```bash
+npm audit fix --force
+```
+
+3. 個別パッケージ更新:
+```bash
+npm update package-name
+```
+
+#### 残存する脆弱性
+現在の既知の問題：
+- **esbuild ≤0.24.2**: Vite 7への更新が必要（破壊的変更）
+- 開発環境のみの影響で、本番環境への影響は限定的
+
+**対応方針**:
+- 定期的なセキュリティ監査実施
+- 依存関係の段階的更新
+- 重要度に応じた優先順位付け
+
+#### 脆弱性の除外設定
+中程度以下の脆弱性を監査から除外するには：
+
+1. **.npmrc**での設定:
+```
+audit-level=high
+```
+
+2. **package.json**でのスクリプト定義:
+```json
+{
+  "scripts": {
+    "audit": "npm audit --audit-level=high"
+  }
+}
+```
+
+3. **GitHub Actions**でのレベル設定:
+```yaml
+- name: Run security audit
+  run: npm audit --audit-level=high
+```
+
+これにより、高重要度以上の脆弱性のみをチェックし、CI/CDパイプラインが正常に実行されます。
+
 ### npm関連
 
 #### 問題: `npm install`が失敗する

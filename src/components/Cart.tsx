@@ -1,7 +1,12 @@
-import React from 'react';
-import { Minus, Plus, Trash2, ShoppingCart } from 'lucide-react';
-import { CartItem } from '../types';
-import { formatCurrency, calculateSubtotal, calculateTax, calculateTotal } from '../utils/calculations';
+import React from "react";
+import { Minus, Plus, Trash2, ShoppingCart } from "lucide-react";
+import { CartItem } from "../types";
+import {
+  formatCurrency,
+  calculateSubtotal,
+  calculateTax,
+  calculateTotal,
+} from "../utils/calculations";
 
 interface CartProps {
   items: CartItem[];
@@ -10,7 +15,12 @@ interface CartProps {
   onCheckout: () => void;
 }
 
-export default function Cart({ items, onUpdateQuantity, onRemoveItem, onCheckout }: CartProps) {
+export default function Cart({
+  items,
+  onUpdateQuantity,
+  onRemoveItem,
+  onCheckout,
+}: CartProps) {
   const subtotal = calculateSubtotal(items);
   const tax = calculateTax(subtotal);
   const total = calculateTotal(subtotal, tax);
@@ -33,10 +43,13 @@ export default function Cart({ items, onUpdateQuantity, onRemoveItem, onCheckout
           注文内容 ({items.length})
         </h2>
       </div>
-      
+
       <div className="max-h-96 overflow-y-auto">
         {items.map((item) => (
-          <div key={item.product.id} className="p-4 border-b border-gray-50 hover:bg-gray-50 transition-colors">
+          <div
+            key={item.product.id}
+            className="p-4 border-b border-gray-50 hover:bg-gray-50 transition-colors"
+          >
             <div className="flex items-start gap-3">
               <img
                 src={item.product.image}
@@ -53,7 +66,9 @@ export default function Cart({ items, onUpdateQuantity, onRemoveItem, onCheckout
                 <div className="flex items-center gap-3 mt-3">
                   <div className="flex items-center bg-gray-100 rounded-lg">
                     <button
-                      onClick={() => onUpdateQuantity(item.product.id, item.quantity - 1)}
+                      onClick={() =>
+                        onUpdateQuantity(item.product.id, item.quantity - 1)
+                      }
                       className="p-2 hover:bg-gray-200 rounded-l-lg transition-colors"
                       disabled={item.quantity <= 1}
                     >
@@ -63,7 +78,9 @@ export default function Cart({ items, onUpdateQuantity, onRemoveItem, onCheckout
                       {item.quantity}
                     </span>
                     <button
-                      onClick={() => onUpdateQuantity(item.product.id, item.quantity + 1)}
+                      onClick={() =>
+                        onUpdateQuantity(item.product.id, item.quantity + 1)
+                      }
                       className="p-2 hover:bg-gray-200 rounded-r-lg transition-colors"
                       disabled={item.quantity >= item.product.stock}
                     >
@@ -103,7 +120,7 @@ export default function Cart({ items, onUpdateQuantity, onRemoveItem, onCheckout
             <span className="text-blue-600">{formatCurrency(total)}</span>
           </div>
         </div>
-        
+
         <button
           onClick={onCheckout}
           className="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-blue-700 active:scale-95 transition-all duration-150"

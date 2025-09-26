@@ -1,7 +1,7 @@
-import React from 'react';
-import { X, Printer, Download } from 'lucide-react';
-import { Receipt as ReceiptType } from '../types';
-import { formatCurrency } from '../utils/calculations';
+import React from "react";
+import { X, Printer, Download } from "lucide-react";
+import { Receipt as ReceiptType } from "../types";
+import { formatCurrency } from "../utils/calculations";
 
 interface ReceiptProps {
   receipt: ReceiptType | null;
@@ -18,9 +18,9 @@ export default function Receipt({ receipt, onClose }: ReceiptProps) {
   const handleDownload = () => {
     // 実際のアプリケーションではPDFを生成
     const content = generateReceiptText(receipt);
-    const blob = new Blob([content], { type: 'text/plain' });
+    const blob = new Blob([content], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
     a.download = `receipt-${receipt.id}.txt`;
     document.body.appendChild(a);
@@ -30,42 +30,42 @@ export default function Receipt({ receipt, onClose }: ReceiptProps) {
   };
 
   const generateReceiptText = (receipt: ReceiptType): string => {
-    let text = '================================\n';
-    text += '           レシート\n';
-    text += '================================\n\n';
+    let text = "================================\n";
+    text += "           レシート\n";
+    text += "================================\n\n";
     text += `取引ID: ${receipt.id}\n`;
-    text += `日時: ${receipt.timestamp.toLocaleString('ja-JP')}\n\n`;
-    
-    receipt.items.forEach(item => {
+    text += `日時: ${receipt.timestamp.toLocaleString("ja-JP")}\n\n`;
+
+    receipt.items.forEach((item) => {
       text += `${item.product.name}\n`;
       text += `  ${formatCurrency(item.product.price)} × ${item.quantity} = ${formatCurrency(item.product.price * item.quantity)}\n\n`;
     });
-    
-    text += '--------------------------------\n';
+
+    text += "--------------------------------\n";
     text += `小計: ${formatCurrency(receipt.subtotal)}\n`;
     text += `消費税: ${formatCurrency(receipt.tax)}\n`;
     text += `合計: ${formatCurrency(receipt.total)}\n\n`;
-    
+
     text += `支払い方法: ${getPaymentMethodName(receipt.paymentMethod)}\n`;
-    
+
     if (receipt.cashReceived && receipt.change !== undefined) {
       text += `お預かり: ${formatCurrency(receipt.cashReceived)}\n`;
       text += `おつり: ${formatCurrency(receipt.change)}\n`;
     }
-    
-    text += '\n================================\n';
-    text += '    ご利用ありがとうございました\n';
-    text += '================================';
-    
+
+    text += "\n================================\n";
+    text += "    ご利用ありがとうございました\n";
+    text += "================================";
+
     return text;
   };
 
   const getPaymentMethodName = (method: string): string => {
     const names = {
-      cash: '現金',
-      credit: 'クレジットカード',
-      debit: 'デビットカード',
-      mobile: 'モバイル決済'
+      cash: "現金",
+      credit: "クレジットカード",
+      debit: "デビットカード",
+      mobile: "モバイル決済",
     };
     return names[method as keyof typeof names] || method;
   };
@@ -91,7 +91,9 @@ export default function Receipt({ receipt, onClose }: ReceiptProps) {
 
           <div className="mb-4">
             <p className="text-gray-600">取引ID: {receipt.id}</p>
-            <p className="text-gray-600">日時: {receipt.timestamp.toLocaleString('ja-JP')}</p>
+            <p className="text-gray-600">
+              日時: {receipt.timestamp.toLocaleString("ja-JP")}
+            </p>
           </div>
 
           <div className="border-t border-b border-gray-300 py-4 mb-4">
@@ -101,8 +103,12 @@ export default function Receipt({ receipt, onClose }: ReceiptProps) {
                   <span className="font-semibold">{item.product.name}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
-                  <span>{formatCurrency(item.product.price)} × {item.quantity}</span>
-                  <span className="font-semibold">{formatCurrency(item.product.price * item.quantity)}</span>
+                  <span>
+                    {formatCurrency(item.product.price)} × {item.quantity}
+                  </span>
+                  <span className="font-semibold">
+                    {formatCurrency(item.product.price * item.quantity)}
+                  </span>
                 </div>
               </div>
             ))}

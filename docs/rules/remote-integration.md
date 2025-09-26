@@ -176,107 +176,84 @@ git rebase --abort
 
 ## GitHub Actions CI/CD
 
-### 基本的なワークフロー（`.github/workflows/ci.yml`）
+### 現在のワークフロー構成
+
+#### 1. CI ワークフロー（`.github/workflows/ci.yml`）
+**実行タイミング**: 
+- develop、feature/** ブランチへのプッシュ
+- main、develop ブランチへのPR
+**ジョブ内容**:
+- **test**: ESLint実行、ビルド確認、成果物のアップロード
+- **security**: セキュリティ監査（npm audit）
+- **type-check**: TypeScript型チェック
+
+#### 2. デプロイワークフロー（`.github/workflows/deploy.yml`）
+**実行タイミング**: vタグのプッシュのみ
+**ジョブ内容**:
+- Azure Static Web Apps への本番デプロイ
+- GitHub Release の自動作成
+
+#### 3. Azure Static Web Apps（`.github/workflows/azure-static-web-apps-prod.yml`）
+**実行タイミング**: Pull Request（開く、同期、再オープン、クローズ）
+**機能**: 
+- PR用の固定ステージング環境デプロイ（`deployment_environment: "staging"`）
+- URL: `<app-name>-staging.<region>.azurestaticapps.net`
+- PR クローズ時の環境クリーンアップ
+
+#### 4. コードフォーマッター（`.github/workflows/code-formatter.yml`）
+**実行タイミング**: feature/**, vk/** ブランチへのプッシュ、手動実行
+**機能**: 自動的なコードフォーマット実行と自動コミット
+
+### デプロイ戦略
+
+#### リリースフロー
+1. **開発**: feature/**, develop ブランチで CI 実行
+2. **レビュー**: main/develop へのPRでCI実行 + プレビュー環境デプロイ
+3. **リリース**: vタグプッシュで本番デプロイ + GitHub Release作成
+
+#### ブランチとトリガーの分離
+- **CI**: 開発ブランチでの品質チェック
+- **プレビュー**: PR作成時の動作確認環境
+- **本番デプロイ**: リリースタグのみで実行（手動制御）
+
+### ワークフローのベストプラクティス
+
+#### セキュリティ
 ```yaml
-name: CI
-
-on:
-  push:
-    branches: [ main, develop ]
-  pull_request:
-    branches: [ main ]
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-
-    steps:
-    - uses: actions/checkout@v3
-
-    - name: Setup Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: '20'
-        cache: 'npm'
-
-    - name: Install dependencies
-      run: npm ci
-
-    - name: Run linter
-      run: npm run lint
-
-    - name: Run tests
-      run: npm test
-
-    - name: Build
-      run: npm run build
+# Secretsの使用例
+- name: Deploy
+  env:
+    API_TOKEN: ${{ secrets.API_TOKEN }}
+  run: deploy-script.sh
 ```
 
-### デプロイワークフロー（`.github/workflows/deploy.yml`）
+#### 並列実行
 ```yaml
-name: Deploy
-
-on:
-  push:
-    branches: [ main ]
-
 jobs:
-  deploy:
-    runs-on: ubuntu-latest
+  test:
+    strategy:
+      matrix:
+        node-version: [18, 20]
+        os: [ubuntu-latest, windows-latest]
+```
 
-    steps:
-    - uses: actions/checkout@v3
-
-    - name: Setup Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: '20'
-        cache: 'npm'
-
-    - name: Install dependencies
-      run: npm ci
-
-    - name: Build
-      run: npm run build
-
-    - name: Deploy to hosting service
-      env:
-        DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
-      run: |
-        # デプロイコマンド
-        echo "Deploying to production..."
+#### 条件付き実行
+```yaml
+- name: Deploy to production
+  if: startsWith(github.ref, 'refs/tags/v')
+  run: npm run deploy
 ```
 
 ## GitHubの便利な機能
 
-### Issue テンプレート（`.github/ISSUE_TEMPLATE/bug_report.md`）
-```markdown
----
-name: バグレポート
-about: バグの報告
-title: '[BUG] '
-labels: bug
-assignees: ''
----
+### Issue テンプレート
+作成済みのテンプレート:
+- `.github/ISSUE_TEMPLATE/bug_report.md` - バグレポート用
+- `.github/ISSUE_TEMPLATE/feature_request.md` - 機能要求用
 
-## バグの概要
-
-## 再現手順
-1.
-2.
-3.
-
-## 期待される動作
-
-## 実際の動作
-
-## スクリーンショット
-
-## 環境
-- OS:
-- ブラウザ:
-- バージョン:
-```
+### Pull Request テンプレート
+- `.github/pull_request_template.md` - PR作成時の標準テンプレート
+- 動作確認チェックリスト、関連Issue、レビュアーへのお願いを含む
 
 ### 保護ブランチルール
 GitHub設定で以下を設定:

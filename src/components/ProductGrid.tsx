@@ -1,6 +1,6 @@
-import React from 'react';
-import { Product } from '../types';
-import { formatCurrency } from '../utils/calculations';
+import React from "react";
+import { Product } from "../types";
+import { formatCurrency } from "../utils/calculations";
 
 interface ProductGridProps {
   products: Product[];
@@ -9,10 +9,18 @@ interface ProductGridProps {
   searchQuery: string;
 }
 
-export default function ProductGrid({ products, selectedCategory, onAddToCart, searchQuery }: ProductGridProps) {
-  const filteredProducts = products.filter(product => {
-    const matchesCategory = selectedCategory === 'すべて' || product.category === selectedCategory;
-    const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase());
+export default function ProductGrid({
+  products,
+  selectedCategory,
+  onAddToCart,
+  searchQuery,
+}: ProductGridProps) {
+  const filteredProducts = products.filter((product) => {
+    const matchesCategory =
+      selectedCategory === "すべて" || product.category === selectedCategory;
+    const matchesSearch = product.name
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch && product.stock > 0;
   });
 

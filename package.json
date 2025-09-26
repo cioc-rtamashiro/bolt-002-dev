@@ -7,11 +7,16 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "prettier": "prettier",
+    "preview": "vite preview",
+    "audit": "npm audit --audit-level=high"
   },
   "dependencies": {
+    "@azure/msal-browser": "^4.24.0",
+    "@azure/msal-react": "^3.0.20",
     "@supabase/supabase-js": "^2.57.4",
     "lucide-react": "^0.344.0",
+    "prettier": "^3.6.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

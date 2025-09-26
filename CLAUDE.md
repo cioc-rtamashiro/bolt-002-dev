@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## プロジェクト概要
 
-Vite + React + TypeScript で構築されたカフェ向けPOSレジシステム。商品選択、カート管理、複数決済方法対応、取引履歴管理機能を実装。データはローカルストレージに保存し、Supabaseとの連携準備済み。
+Vite + React + TypeScript で構築されたカフェ向けPOSレジシステム。Azure AD B2C認証を実装し、商品選択、カート管理、複数決済方法対応、取引履歴管理機能を提供。データはローカルストレージに保存。
 
 ## 開発コマンド
 
@@ -27,8 +27,15 @@ npm run lint
 
 ## アーキテクチャ
 
+### 認証システム
+- **Azure AD B2C**: MSAL (Microsoft Authentication Library) を使用
+- `config/authConfig.ts`: Azure B2C設定（Authority、ClientID、ポリシー）
+- `components/AzureAuth.tsx`: Azure B2Cログイン画面
+- `contexts/AuthContext.tsx`: 認証状態管理コンテキスト
+- `main.tsx`: MSALProviderでアプリケーションをラップ
+
 ### コンポーネント構成
-- `App.tsx`: メインアプリケーション。サイドバー、商品選択、取引履歴の切り替えを管理
+- `App.tsx`: メインアプリケーション。認証状態管理、POSシステム全体の制御
 - `components/ProductGrid.tsx`: 商品一覧グリッド表示
 - `components/Cart.tsx`: カート内商品と合計金額表示
 - `components/PaymentModal.tsx`: 決済方法選択モーダル（現金/クレジット/デビット/モバイル）
@@ -64,9 +71,10 @@ npm run lint
 
 - `CLAUDE.md` - Claude Code用ガイドライン（このファイル）
 - `README.md` - プロジェクト概要
-- `docs/rules/patterns.md` - 実装パターンとベストプラクティス（作成予定）
-- `docs/rules/troubleshooting.md` - トラブルシューティングガイド（作成予定）
-- `docs/rules/dependencies.md` - 依存関係とAPI使用例（作成予定）
+- `docs/rules/patterns.md` - 実装パターンとベストプラクティス
+- `docs/rules/troubleshooting.md` - トラブルシューティングガイド
+- `docs/rules/dependencies.md` - 依存関係とAPI使用例
+- `docs/rules/remote-integration.md` - Git操作、GitHub Actions、PR/Issueテンプレート
 - `docs/history/` - 更新履歴（作成予定）
 
 ### 更新ルール
